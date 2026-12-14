@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Parte de revisión de cintas</title>
+<meta name="claude:search" content="Formulario para rellenar un parte de revisión de cintas transportadoras de una tienda: tipo de cinta, planta, revisiones con ✔/❌, desatasco y engrase. Genera una vista previa del parte, recoge la firma del responsable de tienda y descarga el PDF. Aspecto de hoja de control gris con acento amarillo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Partes Cintas">
+<meta name="theme-color" content="#141416">
+<style>
+:root{--bg:#e9ecef;--panel:#fff;--ink:#16212b;--mute:#5c6874;--line:#c3c9cf;--head:#cfd3d7;--acc:#f2b705;--acc-ink:#16212b;--bad:#b3261e;--ok:#1d6b3a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181e;--panel:#1c242c;--ink:#eef1f4;--mute:#9aa6b2;--line:#3a4650;--head:#2c3640;--bad:#ff8a80;--ok:#7fd6a0}}
+:root[data-theme="dark"]{--bg:#12181e;--panel:#1c242c;--ink:#eef1f4;--mute:#9aa6b2;--line:#3a4650;--head:#2c3640;--bad:#ff8a80;--ok:#7fd6a0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:16px 14px 60px}
+h1{font:700 30px/1.1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0 4px;letter-spacing:.2px}
+.sub{color:var(--mute);margin:0 0 18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+h2{font:700 20px/1 "Barlow Condensed","Barlow",sans-serif;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:42px}
+textarea{resize:vertical;min-height:42px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.belt{border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:4px;padding:12px;margin-bottom:10px;background:var(--panel)}
+.belt-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fields .wide{grid-column:1/-1}
+@media (min-width:760px){.fields{grid-template-columns:repeat(4,1fr)}}
+button{font:600 16px "Barlow",sans-serif;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button.lnk{border:0;background:none;color:var(--bad);min-height:36px;padding:0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0;min-height:1.2em}
+#prev{display:none}
+.sheet{background:#fff;color:#111;border:1px solid var(--line);padding:14px;overflow-x:auto}
+.sheet .in{min-width:640px;font-size:12px}
+.sheet h3{margin:0 0 12px;text-align:center;font:500 20px "Barlow",sans-serif;border:2px solid #777;padding:8px}
+.sheet table{border-collapse:collapse;width:100%}
+.sheet th,.sheet td{border:1px solid #777;padding:3px 5px;text-align:center}
+.sheet th{background:#cfcfcf;font-size:11px}
+.sheet td.l{text-align:left}
+.top{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}
+.top table{width:auto}
+.top th{text-align:left}
+.bot{display:flex;gap:16px;margin-top:16px}
+.bot>div{border:1px solid #777}
+.bot .h{background:#cfcfcf;text-align:center;font-weight:700;padding:2px}
+.bot .b{padding:6px;min-height:90px}
+.sigbox{border:2px dashed var(--line);border-radius:4px;background:#fff;margin-top:6px}
+canvas{display:block;width:100%;height:180px;touch-action:none;cursor:crosshair}
+.mu{color:var(--mute);font-size:14px}
+/* Minimalista y centrado */
+:root{--bg:#fff;--panel:#fff;--line:#e4e6e9;--mute:#7b848d;--acc:var(--ink);--acc-ink:var(--panel)}
+body{font-weight:400}
+main{max-width:760px;text-align:center;padding:28px 18px 70px}
+h1{font:600 28px/1.15 "Barlow",system-ui,sans-serif;letter-spacing:-.2px;margin:10px 0 6px}
+h2{font:600 17px/1.2 "Barlow",system-ui,sans-serif;margin:0 0 16px}
+.sub{margin:0 0 26px}
+section{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:28px 0;margin:0}
+label{text-align:center;font-weight:500;letter-spacing:.2px}
+input,select,textarea{text-align:center;text-align-last:center;background:transparent;border-radius:10px}
+.g3{max-width:520px;margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.belt{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.belt-top{flex-direction:column;justify-content:center;gap:0;margin-bottom:12px}
+@media (min-width:700px){.fields{grid-template-columns:repeat(4,1fr)}}
+button{border-radius:999px;font-weight:500;padding:0 22px}
+button.lnk{color:var(--mute);min-height:32px}
+.row{justify-content:center;align-items:end}
+#resp{text-align:center}
+.sheet{text-align:left;border-radius:10px}
+.sigbox{border:1px dashed var(--line);border-radius:12px}
+.mu,.err{text-align:center}
+input,select{height:44px;line-height:1.2;display:block;-webkit-appearance:none;appearance:none}
+input[type=date]{min-width:0;max-width:100%;text-align:center}
+input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0;min-height:1.2em}
+input[type=date]::-webkit-datetime-edit{padding:0}
+select{padding:0 30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b848d' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+</style>
+</head>
+<body>
+<main>
+<h1>Parte de revisión de cintas</h1>
+<p class="sub">Rellena los datos, añade una línea por cada cinta revisada y firma el parte.</p>
+
+<div class="row" id="dbxbar" style="display:none;margin-bottom:14px"><button type="button" id="dbxconn">Conectar Dropbox</button><span class="mu" id="dbxst"></span></div>
+
+<section>
+<h2>Datos del parte</h2>
+<div class="g3">
+<div><label for="tienda">Tienda</label><input id="tienda" autocomplete="off" placeholder="Ej. LF-12345"></div>
+<div><label for="fecha">Fecha de revisión</label><input id="fecha" type="date"></div>
+<div><label for="trab">Trabajador</label><input id="trab" autocomplete="name"></div>
+<div><label for="num">Número de parte</label><input id="num" inputmode="numeric" value="1"></div>
+</div>
+</section>
+
+<section>
+<h2>Cintas revisadas</h2>
+<div id="belts"></div>
+<button type="button" id="add" class="pri">Añadir cinta</button>
+</section>
+
+<section>
+<h2>Responsable de la tienda</h2>
+<div class="row">
+<div style="flex:1;min-width:220px"><label for="resp">Nombre y apellidos</label><input id="resp" autocomplete="off"></div>
+<button type="button" id="go" class="pri">Ver vista previa</button>
+</div>
+<p class="err" id="err" role="alert"></p>
+</section>
+
+<section id="prev">
+<h2>Vista previa y firma</h2>
+<div class="sheet"><div class="in" id="sheet"></div></div>
+<p class="mu" style="margin:14px 0 0">Firma del responsable de tienda con el dedo o el ratón:</p>
+<div class="sigbox"><canvas id="sig" aria-label="Zona de firma"></canvas></div>
+<div class="row" style="margin-top:12px">
+<button type="button" id="clr">Borrar firma</button>
+<button type="button" id="dl">Descargar PDF</button>
+<button type="button" id="dbxsave" class="pri" style="display:none">Guardar en Dropbox</button>
+</div>
+<p class="err" id="err2" role="alert"></p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const CHK=["✔️","❌"], YN=["SI","NO"];
+const COLS=[["func","Rev. funcionamiento",CHK],["banda","Rev. banda",CHK],["rod","Rev. rodillos",CHK],["motor","Rev. motor",CHK],["desat","Trab. desatasco",YN],["engr","Trab. engrase",CHK]];
+let n=0,sigData=null,hasSig=false;
+
+$("fecha").value=new Date().toISOString().slice(0,10);
+
+function sel(label,opts,cls){
+  const w=document.createElement("div"); if(cls)w.className=cls;
+  const l=document.createElement("label"); l.textContent=label;
+  const s=document.createElement("select");
+  const o0=document.createElement("option"); o0.value=""; o0.textContent="Elegir"; s.appendChild(o0);
+  opts.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;s.appendChild(o)});
+  w.append(l,s); return [w,s];
+}
+function addBelt(){
+  n++;
+  const box=document.createElement("div"); box.className="belt";
+  const top=document.createElement("div"); top.className="belt-top";
+  const t=document.createElement("span"); t.className="ttl";
+  const del=document.createElement("button"); del.type="button"; del.className="lnk"; del.textContent="Quitar";
+  del.onclick=()=>{box.remove();renum()};
+  top.append(t,del);
+  const f=document.createElement("div"); f.className="fields";
+  const [a,sa]=sel("Cinta",["PROBADORES","CAJA"]); sa.dataset.k="cinta";
+  const [b,sb]=sel("Planta",["PB","P1","P2"]); sb.dataset.k="planta";
+  f.append(a,b);
+  COLS.forEach(([k,lab,o])=>{const [w,s]=sel(lab,o);s.dataset.k=k;f.appendChild(w)});
+  const c=document.createElement("div"); c.className="wide";
+  const cl=document.createElement("label"); cl.textContent="Comentarios";
+  const ta=document.createElement("textarea"); ta.rows=1; ta.dataset.k="com"; ta.placeholder="Ej. No presenta fallos";
+  c.append(cl,ta); f.appendChild(c);
+  box.append(top,f); $("belts").appendChild(box); renum();
+  return box;
+}
+function renum(){[...document.querySelectorAll(".belt .ttl")].forEach((e,i)=>e.textContent="Cinta "+(i+1))}
+function read(){
+  return [...document.querySelectorAll(".belt")].map(b=>{
+    const o={}; b.querySelectorAll("[data-k]").forEach(e=>o[e.dataset.k]=e.value.trim()); return o;
+  });
+}
+const fmtDate=v=>{const [y,m,d]=v.split("-");return d+"/"+m+"/"+y.slice(2)};
+$("add").onclick=()=>{addBelt().querySelector("select").focus()};
+addBelt();
+
+function validate(){
+  if(!$("tienda").value.trim()||!$("fecha").value||!$("trab").value.trim())return "Completa tienda, fecha y trabajador.";
+  const rows=read(); if(!rows.length)return "Añade al menos una cinta.";
+  for(let i=0;i<rows.length;i++){const r=rows[i];
+    if(["cinta","planta",...COLS.map(c=>c[0])].some(k=>!r[k]))return "Faltan opciones por elegir en la cinta "+(i+1)+".";}
+  if(!$("resp").value.trim())return "Escribe el nombre del responsable de la tienda.";
+  return "";
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sym=v=>v==="✔️"?"✔":v==="❌"?"✘":v;
+
+function buildSheet(){
+  const rows=read();
+  let h='<h3>PARTE DE REVISIÓN</h3><div class="top"><table><tr><th>TIENDA</th><td>'+esc($("tienda").value)+'</td></tr><tr><th>FECHA REVISION</th><td>'+fmtDate($("fecha").value)+'</td></tr><tr><th>TRABAJADOR</th><td>'+esc($("trab").value)+'</td></tr></table><table><tr><th>NUMERO DE PARTE</th></tr><tr><td>'+esc($("num").value)+'</td></tr></table></div>';
+  h+='<table><tr><th>CINTA</th><th>PLANTA</th><th>REV. FUNC.</th><th>REV. BANDA</th><th>REV. RODILLOS</th><th>REV. MOTOR</th><th>TRAB. DESATASCO</th><th>TRAB. ENGRASE</th><th>COMENTARIOS</th></tr>';
+  rows.forEach(r=>{h+='<tr><td>'+r.cinta+'</td><td>'+r.planta+'</td>'+COLS.map(c=>'<td>'+sym(r[c[0]])+'</td>').join('')+'<td class="l">'+esc(r.com)+'</td></tr>'});
+  h+='</table><div class="bot"><div style="flex:3"><div class="h">FIRMA DEL RESPONSABLE DE TIENDA</div><div class="b"><b>NOMBRE:</b> '+esc($("resp").value)+'<br><b>FIRMA:</b><br><img id="sigimg" alt="" style="max-height:70px;display:none"></div></div><div style="flex:1"><div class="h">TÉCNICO DE S.A.T</div><div class="b"></div></div></div>';
+  $("sheet").innerHTML=h;
+}
+$("go").onclick=()=>{
+  const e=validate(); $("err").textContent=e; if(e)return;
+  buildSheet(); $("prev").style.display="block"; sizeCanvas(); clearSig();
+  $("prev").scrollIntoView({behavior:"smooth"});
+};
+
+/* Firma */
+const cv=$("sig"),cx=cv.getContext("2d");
+function sizeCanvas(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);cx.lineWidth=2.4;cx.lineCap="round";cx.lineJoin="round";cx.strokeStyle="#111"}
+let drawing=false;
+const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener("pointerdown",e=>{drawing=true;cv.setPointerCapture(e.pointerId);const [x,y]=pt(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke();hasSig=true});
+cv.addEventListener("pointermove",e=>{if(!drawing)return;const [x,y]=pt(e);cx.lineTo(x,y);cx.stroke()});
+const end=()=>{if(!drawing)return;drawing=false;showSig()};
+cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+function showSig(){sigData=cv.toDataURL("image/png");const i=$("sigimg");if(i){i.src=sigData;i.style.display="block"}}
+function clearSig(){cx.clearRect(0,0,cv.width,cv.height);hasSig=false;sigData=null;const i=$("sigimg");if(i){i.removeAttribute("src");i.style.display="none"}}
+$("clr").onclick=clearSig;
+window.addEventListener("resize",()=>{if($("prev").style.display==="block"&&!hasSig)sizeCanvas()});
+
+/* PDF */
+function makePdf(){
+  const {jsPDF}=window.jspdf, d=new jsPDF({unit:"mm",format:"a4"});
+  const rows=read(), M=10, W=190;
+  d.setDrawColor(90);d.setLineWidth(.25);
+  const box=(x,y,w,h,fill)=>{if(fill){d.setFillColor(205);d.rect(x,y,w,h,"FD")}else d.rect(x,y,w,h)};
+  const txt=(s,x,y,o)=>d.text(String(s),x,y,o);
+  const ck=(cx0,cy)=>{d.setLineWidth(.6);d.line(cx0-1.6,cy,cx0-.5,cy+1.3);d.line(cx0-.5,cy+1.3,cx0+1.7,cy-1.5);d.setLineWidth(.25)};
+  const xx=(cx0,cy)=>{d.setLineWidth(.6);d.line(cx0-1.3,cy-1.3,cx0+1.3,cy+1.3);d.line(cx0-1.3,cy+1.3,cx0+1.3,cy-1.3);d.setLineWidth(.25)};
+  const head=()=>{
+    box(M,12,W,12);d.setFont("helvetica","normal").setFontSize(16);txt("PARTE DE REVISIÓN",105,20.3,{align:"center"});
+    d.setFontSize(7.5);
+    [["TIENDA",$("tienda").value],["FECHA REVISION",fmtDate($("fecha").value)],["TRABAJADOR",$("trab").value]].forEach((r,i)=>{
+      const y=32+i*5;box(M,y,28,5,true);box(M+28,y,50,5);d.setFont("helvetica","bold");txt(r[0],M+1,y+3.5);d.setFont("helvetica","normal");txt(r[1],M+53,y+3.5,{align:"center"});});
+    box(150,32,50,5,true);box(150,37,50,5);d.setFont("helvetica","bold");txt("NUMERO DE PARTE",175,35.5,{align:"center"});d.setFont("helvetica","normal");txt($("num").value,175,40.5,{align:"center"});
+  };
+  const cw=[22,12,24,16,18,16,18,16,48];
+  const hd=["CINTA","PLANTA",["REV.","FUNCIONAMIENTO"],["REV.","BANDA"],["REV.","RODILLOS"],["REV.","MOTOR"],["TRAB.","DESATASCO"],["TRAB.","ENGRASE"],"COMENTARIOS"];
+  const thead=y=>{let x=M;d.setFontSize(5.6);d.setFont("helvetica","bold");hd.forEach((t,i)=>{box(x,y,cw[i],7,true);const L=Array.isArray(t)?t:[t];txt(L,x+cw[i]/2,y+(L.length>1?2.8:4.2),{align:"center"});x+=cw[i]});return y+7};
+  head(); let y=thead(58);
+  rows.forEach(r=>{
+    d.setFontSize(7);d.setFont("helvetica","normal");
+    const L=d.splitTextToSize(r.com||"",cw[8]-3), h=Math.max(8,L.length*3.2+3);
+    if(y+h>235){d.addPage();head();y=thead(58)}
+    let x=M;
+    const vals=[r.cinta,r.planta,r.func,r.banda,r.rod,r.motor,r.desat,r.engr];
+    vals.forEach((v,i)=>{box(x,y,cw[i],h);const c=x+cw[i]/2,m=y+h/2;
+      if(v==="✔️")ck(c,m);else if(v==="❌")xx(c,m);else txt(v,c,m+1,{align:"center"});x+=cw[i]});
+    box(x,y,cw[8],h);txt(L,x+1.5,y+4.5);
+    y+=h;
+  });
+  /* pie en la última página */
+  const fy=240;
+  box(M,fy,115,6,true);d.setFont("helvetica","bold").setFontSize(7.5);txt("FIRMA DEL RESPONSABLE DE TIENDA",M+57.5,fy+4.2,{align:"center"});
+  box(M,fy+6,115,34);txt("NOMBRE:",M+1.5,fy+11);d.setFont("helvetica","normal");txt($("resp").value,M+22,fy+11);
+  d.setFont("helvetica","bold");txt("FIRMA:",M+1.5,fy+16);
+  if(sigData&&sigData.startsWith("data:image/png;base64,")){const p=d.getImageProperties(sigData),mh=20,mw=70;let w=mh*p.width/p.height,hh=mh;if(w>mw){w=mw;hh=mw*p.height/p.width}d.addImage(sigData,"PNG",M+22,fy+14,w,hh)}
+  box(140,fy,60,6,true);txt("TÉCNICO DE S.A.T",170,fy+4.2,{align:"center"});box(140,fy+6,60,34);
+  return d;
+}
+$("dl").onclick=async()=>{
+  const m=$("err2");m.textContent="";
+  if(!hasSig){m.textContent="Falta la firma del responsable de tienda.";return}
+  try{
+    const dl=window.claude?await window.claude.use("downloads"):null;
+    const pdf=makePdf(), name=pdfName();
+    if(dl){await dl.save({filename:name,data:pdf.output("blob")})}
+    else{pdf.save(name)}
+  }catch(e){if(!e||e.code!=="declined")m.textContent="No se pudo guardar el PDF. Inténtalo de nuevo."}
+};
+
+/* ===== Dropbox (editar solo estas dos líneas) ===== */
+const DROPBOX_APP_KEY="";   // App key de tu app en dropbox.com/developers/apps
+// Deja DROPBOX_LINK vacío ("") para guardar en la carpeta propia de la app (Apps/PartesCintas)
+const DROPBOX_LINK="https://www.dropbox.com/scl/fo/3ysuydah3k40p43008w6z/ACp94L-lOkWlup0-qY3IDSI?rlkey=6m11uzj15qi0i8raqimhyb6ou&st=99o5jm7x&dl=0";
+const REDIR=location.origin+location.pathname, enc=encodeURIComponent;
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const rnd=()=>b64u(crypto.getRandomValues(new Uint8Array(48)));
+async function dbxPost(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(body)});
+  const j=await r.json(); if(!r.ok)throw new Error(j.error_description||"Error de Dropbox"); return j;
+}
+async function dbxConnect(){
+  const v=rnd(); sessionStorage.setItem("dbx_v",v);
+  const ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+  location.href="https://www.dropbox.com/oauth2/authorize?client_id="+DROPBOX_APP_KEY+"&response_type=code&code_challenge="+ch+"&code_challenge_method=S256&token_access_type=offline&redirect_uri="+enc(REDIR)+"&scope="+enc(DROPBOX_LINK?"files.content.write sharing.read":"files.content.write");
+}
+async function dbxReturn(){
+  const c=new URLSearchParams(location.search).get("code"); if(!c)return;
+  history.replaceState({},"",location.pathname);
+  try{
+    const j=await dbxPost("https://api.dropboxapi.com/oauth2/token",{grant_type:"authorization_code",code:c,client_id:DROPBOX_APP_KEY,code_verifier:sessionStorage.getItem("dbx_v")||"",redirect_uri:REDIR});
+    localStorage.setItem("dbx_rt",j.refresh_token);
+  }catch(e){$("dbxst").textContent="No se pudo conectar con Dropbox."}
+}
+async function dbxToken(){
+  const rt=localStorage.getItem("dbx_rt"); if(!rt)throw new Error("Conecta Dropbox primero.");
+  return (await dbxPost("https://api.dropboxapi.com/oauth2/token",{grant_type:"refresh_token",refresh_token:rt,client_id:DROPBOX_APP_KEY})).access_token;
+}
+async function dbxUpload(blob,name){
+  const t=await dbxToken();
+  let base="";
+  if(DROPBOX_LINK){
+    const m=await fetch("https://api.dropboxapi.com/2/sharing/get_shared_link_metadata",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({url:DROPBOX_LINK})}).then(r=>r.json());
+    if(!m.path_lower)throw new Error("Esa carpeta no está en tu Dropbox. Ábrela con tu cuenta y pulsa Añadir a mi Dropbox.");
+    base=m.path_lower;
+  }
+  const r=await fetch("https://content.dropboxapi.com/2/files/upload",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/octet-stream","Dropbox-API-Arg":JSON.stringify({path:base+"/"+name,mode:"add",autorename:true})},body:blob});
+  if(!r.ok)throw new Error("Dropbox rechazó el archivo.");
+}
+function pdfName(){const M=["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"],f=$("fecha").value;return $("tienda").value.trim().replace(/[^\w]+/g,"_").replace(/^_+|_+$/g,"")+"_"+M[+f.slice(5,7)-1]+f.slice(2,4)+".PDF"}
+if(DROPBOX_APP_KEY){
+  $("dbxbar").style.display="flex"; $("dbxsave").style.display="";
+  const paint=()=>{const on=!!localStorage.getItem("dbx_rt");$("dbxconn").textContent=on?"Reconectar Dropbox":"Conectar Dropbox";$("dbxst").textContent=on?"Dropbox conectado":"Sin conectar"};
+  dbxReturn().then(paint);
+  $("dbxconn").onclick=dbxConnect;
+  $("dbxsave").onclick=async()=>{
+    const m=$("err2");m.textContent="";
+    if(!hasSig){m.textContent="Falta la firma del responsable de tienda.";return}
+    $("dbxsave").disabled=true;
+    try{await dbxUpload(makePdf().output("blob"),pdfName());m.style.color="var(--ok)";m.textContent="PDF guardado en Dropbox."}
+    catch(e){m.style.color="";m.textContent=e.message}
+    $("dbxsave").disabled=false;
+  };
+}
+</script>
+</body>
+</html>
