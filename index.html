@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Parte de revisión de cintas</title>
+<meta name="claude:search" content="Formulario para rellenar un parte de revisión de cintas transportadoras de una tienda: por cada cinta (probadores o cajas, plantas PB, P1, P2) seis puntos revisados con resultado C, NC o NA y hallazgo, acciones propuestas opcionales, vista previa y guardado del parte en PDF. Aspecto minimalista y centrado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Partes Cintas">
+<meta name="theme-color" content="#141416">
+<style>
+:root{--bg:#e9ecef;--panel:#fff;--ink:#16212b;--mute:#5c6874;--line:#c3c9cf;--head:#cfd3d7;--acc:#f2b705;--acc-ink:#16212b;--bad:#b3261e;--ok:#1d6b3a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181e;--panel:#1c242c;--ink:#eef1f4;--mute:#9aa6b2;--line:#3a4650;--head:#2c3640;--bad:#ff8a80;--ok:#7fd6a0}}
+:root[data-theme="dark"]{--bg:#12181e;--panel:#1c242c;--ink:#eef1f4;--mute:#9aa6b2;--line:#3a4650;--head:#2c3640;--bad:#ff8a80;--ok:#7fd6a0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:16px 14px 60px}
+h1{font:700 30px/1.1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0 4px;letter-spacing:.2px}
+.sub{color:var(--mute);margin:0 0 18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+h2{font:700 20px/1 "Barlow Condensed","Barlow",sans-serif;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:42px}
+textarea{resize:vertical;min-height:42px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.belt{border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:4px;padding:12px;margin-bottom:10px;background:var(--panel)}
+.belt-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fields .wide{grid-column:1/-1}
+@media (min-width:760px){.fields{grid-template-columns:repeat(4,1fr)}}
+button{font:600 16px "Barlow",sans-serif;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button.lnk{border:0;background:none;color:var(--bad);min-height:36px;padding:0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0;min-height:1.2em}
+#prev{display:none}
+.sheet{background:#fff;color:#111;border:1px solid var(--line);padding:14px;overflow-x:auto}
+.sheet .in{min-width:640px;font-size:12px}
+.sheet h3{margin:0 0 12px;text-align:center;font:500 20px "Barlow",sans-serif;border:2px solid #777;padding:8px}
+.sheet table{border-collapse:collapse;width:100%}
+.sheet th,.sheet td{border:1px solid #777;padding:3px 5px;text-align:center}
+.sheet th{background:#cfcfcf;font-size:11px}
+.sheet td.l{text-align:left}
+.top{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}
+.top table{width:auto}
+.top th{text-align:left}
+.bot{display:flex;gap:16px;margin-top:16px}
+.bot>div{border:1px solid #777}
+.bot .h{background:#cfcfcf;text-align:center;font-weight:700;padding:2px}
+.bot .b{padding:6px;min-height:90px}
+canvas{display:block;width:100%;height:180px;touch-action:none;cursor:crosshair}
+.mu{color:var(--mute);font-size:14px}
+/* Minimalista y centrado */
+:root{--bg:#fff;--panel:#fff;--line:#e4e6e9;--mute:#7b848d;--acc:var(--ink);--acc-ink:var(--panel)}
+body{font-weight:400}
+main{max-width:760px;text-align:center;padding:28px 18px 70px}
+h1{font:600 28px/1.15 "Barlow",system-ui,sans-serif;letter-spacing:-.2px;margin:10px 0 6px}
+h2{font:600 17px/1.2 "Barlow",system-ui,sans-serif;margin:0 0 16px}
+.sub{margin:0 0 26px}
+section{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:28px 0;margin:0}
+label{text-align:center;font-weight:500;letter-spacing:.2px}
+input,select,textarea{text-align:center;text-align-last:center;background:transparent;border-radius:10px}
+.g3{max-width:520px;margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.belt{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.belt-top{flex-direction:column;justify-content:center;gap:0;margin-bottom:12px}
+@media (min-width:700px){.fields{grid-template-columns:repeat(4,1fr)}}
+button{border-radius:999px;font-weight:500;padding:0 22px}
+button.lnk{color:var(--mute);min-height:32px}
+.row{justify-content:center;align-items:end}
+.sheet{text-align:left;border-radius:10px}
+.mu,.err{text-align:center}
+input,select{height:44px;line-height:normal;display:block}
+input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;min-width:0;max-width:100%}
+input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0;min-height:1.2em}
+input[type=date]::-webkit-datetime-edit{padding:0;text-align:center}
+select{padding:0 10px}
+.belt label{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:2.4em;line-height:1.2;white-space:pre-line}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3c4852;--panel:#46535e;--line:#687682;--mute:#c9d1d8;--head:#566470}
+:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{background:#eef1f4;color:#16212b}
+:root:not([data-theme="light"]) ::placeholder{color:#6b7782}}
+:root[data-theme="dark"]{--bg:#3c4852;--panel:#46535e;--line:#687682;--mute:#c9d1d8;--head:#566470}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#eef1f4;color:#16212b}
+.fields2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:420px;margin:0 auto 6px}
+.pt{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px;margin-top:10px}
+.pt label{display:none}
+.pn{font-weight:600}
+@media (min-width:700px){.pt{grid-template-columns:190px 130px 1fr;align-items:center;gap:12px}.pn{text-align:left}}
+.act{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}
+.act .wide{grid-column:1/-1}
+.bh{margin:14px 0 4px;text-align:left}.lg{font-size:9px;text-align:left;margin-bottom:6px}
+.sheet td.g{background:#eee}
+</style>
+</head>
+<body>
+<main>
+<h1>Parte de revisión de cintas</h1>
+<p class="sub">Rellena los datos, añade una línea por cada cinta revisada y firma el parte.</p>
+
+<div class="row" id="dbxbar" style="display:none;margin-bottom:14px"><button type="button" id="dbxconn">Conectar Dropbox</button><span class="mu" id="dbxst"></span></div>
+
+<section>
+<h2>Datos del parte</h2>
+<div class="g3">
+<div><label for="tienda">Tienda</label><input id="tienda" autocomplete="off" placeholder="Ej. LF-12345"></div>
+<div><label for="fecha">Fecha de revisión</label><input id="fecha" type="date"></div>
+<div><label for="trab">Trabajador</label><input id="trab" autocomplete="name"></div>
+<div><label for="num">Número de parte</label><input id="num" inputmode="numeric" value="1"></div>
+</div>
+</section>
+
+<section>
+<h2>Cintas revisadas</h2>
+<div id="belts"></div>
+<button type="button" id="add" class="pri">Añadir cinta</button>
+</section>
+
+<section>
+<h2>Acciones propuestas <span class="mu">(opcional)</span></h2>
+<div id="acts"></div>
+<button type="button" id="addact">Añadir acción</button>
+</section>
+
+<section>
+<div class="row">
+<button type="button" id="go" class="pri">Ver vista previa</button>
+</div>
+<p class="err" id="err" role="alert"></p>
+</section>
+
+<section id="prev">
+<h2>Vista previa</h2>
+<div class="sheet"><div class="in" id="sheet"></div></div>
+<div class="row" style="margin-top:12px">
+<button type="button" id="dl">Guardar PDF</button>
+<button type="button" id="dbxsave" class="pri" style="display:none">Guardar en Dropbox</button>
+</div>
+<p class="err" id="err2" role="alert"></p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const PUNTOS=["Limpieza y desatasco","Lubricación","Estado de la banda","Tensión y guiado","Dispositivos de seguridad","Chasis y fijaciones visibles"];
+const DEF=[{"Sí":"-Se limpia la cinta de perchas u otros elementos","No":"-No es necesario desatascar"},{C:"-La banda no necesita lubricación",NC:"-Se lubrican los rodillos y demás elementos"},{C:"-El estado de la banda es correcto",NC:"-La banda presenta defectos"},{C:"-La tensión y guiado de la banda es correcta",NC:"-Se detecta un fallo en la tensión y guiado"},{C:"-Los dispositivos de seguridad funcionan correctamente",NC:"-Los dispositivos de seguridad presentan fallos"},{C:"-El chasis está en buen estado y fijado correctamente",NC:"-El chasis o sus fijaciones presentan fallas"}];
+const CNN=[["C","C: Conforme"],["NC","NC: No conforme"],["NA","NA: No aplica"]],SN=["Sí","No"];
+$("fecha").value=new Date().toISOString().slice(0,10);
+
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function sel(label,opts,cls,ph){
+  const w=mk("div",cls),l=mk("label",null,label),s=mk("select");
+  s.appendChild(new Option(ph||"Elegir",""));
+  opts.forEach(t=>{const [v,l]=Array.isArray(t)?t:[t,t];s.appendChild(new Option(l,v))});
+  w.append(l,s);return [w,s];
+}
+function addBelt(){
+  const box=mk("div","belt"),top=mk("div","belt-top"),t=mk("span","ttl"),del=mk("button","lnk","Quitar");
+  del.type="button";del.onclick=()=>{box.remove();renum()};top.append(t,del);
+  const f=mk("div","fields2");
+  const [a,sa]=sel("Cinta",["Probadores","Cajas"]);sa.dataset.k="cinta";
+  const [b,sb]=sel("Planta",["PB","P1","P2"]);sb.dataset.k="planta";
+  f.append(a,b);box.append(top,f);
+  PUNTOS.forEach((p,i)=>{
+    const r=mk("div","pt"),h=mk("div","pn",p);
+    const [w,s]=sel("Resultado",i===0?SN:CNN,null,"Resultado");s.dataset.k="r"+i;
+    const ta=mk("textarea");ta.rows=1;ta.dataset.k="h"+i;ta.placeholder="Hallazgo, medición o trabajo realizado";
+    s.onchange=()=>{const v=s.value,x=DEF[i][v]!==undefined?DEF[i][v]:(v==="NA"?"-No Aplica":"");if(!ta.value||ta.value===ta.dataset.auto){ta.value=x;ta.dataset.auto=x}};
+    r.append(h,w,ta);box.append(r);
+  });
+  $("belts").appendChild(box);renum();return box;
+}
+function renum(){[...document.querySelectorAll(".belt .ttl")].forEach((e,i)=>e.textContent="Cinta "+(i+1))}
+function read(){return [...document.querySelectorAll(".belt")].map(b=>{const o={};b.querySelectorAll("[data-k]").forEach(e=>o[e.dataset.k]=e.value.trim());return o})}
+function addAct(){
+  const box=mk("div","act");
+  [["Acción propuesta o referencia de presupuesto","a0","wide"],["Prioridad","a1"],["Responsable","a2"],["Fecha prevista","a3"],["Estado / cierre","a4"]].forEach(([l,k,c])=>{
+    const w=mk("div",c||""),lb=mk("label",null,l);let i;
+    if(k==="a1"){i=mk("select");i.appendChild(new Option("Prioridad",""));
+      ["Alta","Media","Baja"].forEach(v=>{const o=new Option(v,v);o.style.color=PC[v];i.appendChild(o)});
+      i.onchange=()=>{i.style.color=PC[i.value]||"";i.style.fontWeight=i.value?"700":""};
+    }else i=mk("input");
+    i.dataset.k=k;w.append(lb,i);box.append(w)});
+  const del=mk("button","lnk wide","Quitar");del.type="button";del.onclick=()=>box.remove();box.append(del);
+  $("acts").appendChild(box);
+}
+function readActs(){return [...document.querySelectorAll(".act")].map(b=>{const o={};b.querySelectorAll("input,select").forEach(e=>o[e.dataset.k]=e.value.trim());return o}).filter(o=>Object.values(o).some(Boolean))}
+const PC={Alta:"#c62828",Media:"#ef6c00",Baja:"#2e7d32"};
+const fmtDate=v=>{const [y,m,d]=v.split("-");return d+"/"+m+"/"+y.slice(2)};
+$("add").onclick=()=>{addBelt().querySelector("select").focus()};
+$("addact").onclick=addAct;
+addBelt();
+
+function validate(){
+  if(!$("tienda").value.trim()||!$("fecha").value||!$("trab").value.trim())return "Completa tienda, fecha y trabajador.";
+  const rows=read();if(!rows.length)return "Añade al menos una cinta.";
+  for(let i=0;i<rows.length;i++){const r=rows[i];
+    if(!r.cinta||!r.planta||PUNTOS.some((_,j)=>!r["r"+j]))return "Faltan opciones por elegir en la cinta "+(i+1)+".";}
+  return "";
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function buildSheet(){
+  const rows=read(),acts=readActs();
+  let h='<h3>PARTE DE REVISIÓN</h3><div class="top"><table><tr><th>TIENDA</th><td>'+esc($("tienda").value)+'</td></tr><tr><th>FECHA REVISION</th><td>'+fmtDate($("fecha").value)+'</td></tr><tr><th>TRABAJADOR</th><td>'+esc($("trab").value)+'</td></tr></table><table><tr><th>NÚMERO DE PARTE</th></tr><tr><td>'+esc($("num").value)+'</td></tr></table></div>';
+  rows.forEach((r,i)=>{
+    h+='<div class="bh"><b>Cinta '+(i+1)+':</b> '+r.cinta+' &nbsp;&nbsp; <b>Planta:</b> '+r.planta+'</div><table><tr><th style="width:26%">PUNTO REVISADO</th><th style="width:14%">RESULTADO</th><th>HALLAZGO, MEDICIÓN O TRABAJO REALIZADO</th></tr>';
+    PUNTOS.forEach((p,j)=>{h+='<tr><td class="l g"><b>'+p+'</b></td><td>'+r["r"+j]+'</td><td class="l">'+esc(r["h"+j])+'</td></tr>'});
+    h+='</table><div class="lg">C: Conforme - NC: No Conforme - NA: No Aplica</div>';
+  });
+  h+='<table style="margin-top:14px"><tr><th style="width:40%">ACCIÓN PROPUESTA O REFERENCIA DE PRESUPUESTO</th><th>PRIORIDAD</th><th>RESPONSABLE</th><th>FECHA PREVISTA</th><th>ESTADO/CIERRE</th></tr>';
+  (acts.length?acts:[{}]).forEach(a=>{h+='<tr style="height:30px"><td class="l">'+esc(a.a0||"")+'</td><td style="color:'+(PC[a.a1]||'inherit')+';font-weight:700">'+esc(a.a1||"")+'</td><td>'+esc(a.a2||"")+'</td><td>'+esc(a.a3||"")+'</td><td>'+esc(a.a4||"")+'</td></tr>'});
+  h+='</table>';
+  $("sheet").innerHTML=h;
+}
+$("go").onclick=()=>{
+  const e=validate(); $("err").textContent=e; if(e)return;
+  buildSheet(); $("prev").style.display="block";
+  $("prev").scrollIntoView({behavior:"smooth"});
+};
+
+/* PDF */
+function makePdf(){
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"});
+  const rows=read(),acts=readActs(),M=10,W=190;
+  d.setDrawColor(90);d.setLineWidth(.2);
+  const box=(x,y,w,h,f)=>{if(f){d.setFillColor(f);d.rect(x,y,w,h,"FD")}else d.rect(x,y,w,h)};
+  const txt=(s,x,y,o)=>d.text(String(s),x,y,o);
+  const lines=(arr,x,y,h,lh,o)=>arr.forEach((ln,k)=>txt(ln,x,y+h/2+.8-(arr.length-1)*lh/2+k*lh,o));
+  const head=()=>{
+    d.setLineWidth(.2);d.line(M,12,M+W,12);d.setFont("helvetica","normal").setFontSize(16);txt("PARTE DE REVISIÓN",105,21,{align:"center"});d.line(M,24,M+W,24);d.line(M,25,M+W,25);
+    d.setFontSize(7);
+    [["TIENDA",$("tienda").value],["FECHA REVISION",fmtDate($("fecha").value)],["TRABAJADOR",$("trab").value]].forEach((r,i)=>{
+      const y=31+i*4.5;box(M,y,28,4.5,205);box(M+28,y,50,4.5);d.setFont("helvetica","bold");txt(r[0],M+1,y+3.1);d.setFont("helvetica","normal");txt(r[1],M+53,y+3.1,{align:"center"});});
+    box(150,31,50,4.5,205);box(150,35.5,50,4.5);d.setFont("helvetica","normal");txt("Número de parte",175,34.1,{align:"center"});txt($("num").value,175,38.6,{align:"center"});
+    return 50;
+  };
+  let y=head();
+  const X=25,cw=[42,22,96];
+  rows.forEach((r,i)=>{
+    d.setFont("helvetica","normal").setFontSize(6.5);
+    const pts=PUNTOS.map((p,j)=>{const L=d.splitTextToSize(r["h"+j]||"",cw[2]-2.5);return {p,res:r["r"+j],L,h:Math.max(3.8,L.length*2.9+1.4)}});
+    const bh=4.5+4.2+pts.reduce((a,b)=>a+b.h,0)+3.5+4;
+    if(y+bh>286){d.addPage();y=head()}
+    d.setFont("helvetica","bold").setFontSize(7.5);txt("Cinta "+(i+1)+":",X,y+3);txt("Planta:",X+60,y+3);
+    d.setFont("helvetica","normal");txt(r.cinta,X+11,y+3);txt(r.planta,X+73,y+3);
+    y+=4.5;
+    let x=X;d.setFontSize(6.5);d.setFont("helvetica","bold");
+    ["PUNTO REVISADO","RESULTADO","HALLAZGO, MEDICIÓN O TRABAJO REALIZADO"].forEach((t,k)=>{box(x,y,cw[k],4.2,205);txt(t,x+cw[k]/2,y+3,{align:"center"});x+=cw[k]});
+    y+=4.2;
+    pts.forEach(p=>{
+      box(X,y,cw[0],p.h,238);box(X+cw[0],y,cw[1],p.h);box(X+cw[0]+cw[1],y,cw[2],p.h);
+      d.setFont("helvetica","bold");lines([p.p],X+1,y,p.h,2.9);
+      d.setFont("helvetica","normal");lines([p.res],X+cw[0]+cw[1]/2,y,p.h,2.9,{align:"center"});
+      lines(p.L,X+cw[0]+cw[1]+1.2,y,p.h,2.9);
+      y+=p.h;
+    });
+    d.setFontSize(5.5);txt("C: Conforme - NC: No Conforme - NA: No Aplica",X,y+2.6);
+    y+=3.5+4;
+  });
+  /* acciones propuestas */
+  const aw=[85,25,35,25,20],ah=["ACCIÓN PROPUESTA O REFERENCIA DE PRESUPUESTO","PRIORIDAD","RESPONSABLE","FECHA PREVISTA","ESTADO/CIERRE"];
+  d.setFont("helvetica","normal").setFontSize(7);
+  const arows=(acts.length?acts:[{}]).map(a=>{const v=[a.a0||"",a.a1||"",a.a2||"",a.a3||"",a.a4||""];const L=v.map((t,k)=>d.splitTextToSize(t,aw[k]-2.5));return {L,h:Math.max(10,Math.max(...L.map(l=>l.length))*3+3)}});
+  const need=5+arows.reduce((a,b)=>a+b.h,0)+4;
+  if(y+need>290){d.addPage();y=head()}
+  let x=M;d.setFont("helvetica","bold").setFontSize(6.5);
+  ah.forEach((t,k)=>{box(x,y,aw[k],5,205);txt(t,x+aw[k]/2,y+3.4,{align:"center"});x+=aw[k]});
+  y+=5;
+  const PCR={Alta:[198,40,40],Media:[239,108,0],Baja:[46,125,50]};
+  arows.forEach(r=>{x=M;r.L.forEach((l,k)=>{box(x,y,aw[k],r.h);
+    if(k===1&&PCR[l[0]]){d.setTextColor(...PCR[l[0]]);d.setFont("helvetica","bold")}else d.setFont("helvetica","normal");
+    d.setFontSize(7);lines(l,x+1.2,y,r.h,3);d.setTextColor(0);x+=aw[k]});y+=r.h});
+  /* firma */
+  return d;
+}
+$("dl").onclick=async()=>{
+  const m=$("err2");m.textContent="";
+  try{
+    const dl=window.claude?await window.claude.use("downloads"):null;
+    const pdf=makePdf(), name=pdfName();
+    if(dl){await dl.save({filename:name,data:pdf.output("blob")})}
+    else{pdf.save(name)}
+  }catch(e){if(!e||e.code!=="declined")m.textContent="No se pudo guardar el PDF. Inténtalo de nuevo."}
+};
+
+/* ===== Dropbox (editar solo estas dos líneas) ===== */
+const DROPBOX_APP_KEY="r48t67thnj9zijz";   // App key de tu app en dropbox.com/developers/apps
+// Deja DROPBOX_LINK vacío ("") para guardar en la carpeta propia de la app (Apps/PartesCintas)
+const DROPBOX_LINK="";
+const REDIR=location.origin+location.pathname, enc=encodeURIComponent;
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const rnd=()=>b64u(crypto.getRandomValues(new Uint8Array(48)));
+async function dbxPost(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(body)});
+  const j=await r.json(); if(!r.ok)throw new Error(j.error_description||"Error de Dropbox"); return j;
+}
+async function dbxConnect(){
+  const v=rnd(); sessionStorage.setItem("dbx_v",v);
+  const ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+  location.href="https://www.dropbox.com/oauth2/authorize?client_id="+DROPBOX_APP_KEY+"&response_type=code&code_challenge="+ch+"&code_challenge_method=S256&token_access_type=offline&redirect_uri="+enc(REDIR)+"&scope="+enc(DROPBOX_LINK?"files.content.write sharing.read":"files.content.write");
+}
+async function dbxReturn(){
+  const c=new URLSearchParams(location.search).get("code"); if(!c)return;
+  history.replaceState({},"",location.pathname);
+  try{
+    const j=await dbxPost("https://api.dropboxapi.com/oauth2/token",{grant_type:"authorization_code",code:c,client_id:DROPBOX_APP_KEY,code_verifier:sessionStorage.getItem("dbx_v")||"",redirect_uri:REDIR});
+    localStorage.setItem("dbx_rt",j.refresh_token);
+  }catch(e){$("dbxst").textContent="No se pudo conectar con Dropbox."}
+}
+async function dbxToken(){
+  const rt=localStorage.getItem("dbx_rt"); if(!rt)throw new Error("Conecta Dropbox primero.");
+  return (await dbxPost("https://api.dropboxapi.com/oauth2/token",{grant_type:"refresh_token",refresh_token:rt,client_id:DROPBOX_APP_KEY})).access_token;
+}
+async function dbxUpload(blob,name){
+  const t=await dbxToken();
+  let base="";
+  if(DROPBOX_LINK){
+    const m=await fetch("https://api.dropboxapi.com/2/sharing/get_shared_link_metadata",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({url:DROPBOX_LINK})}).then(r=>r.json());
+    if(!m.path_lower)throw new Error("Esa carpeta no está en tu Dropbox. Ábrela con tu cuenta y pulsa Añadir a mi Dropbox.");
+    base=m.path_lower;
+  }
+  const r=await fetch("https://content.dropboxapi.com/2/files/upload",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/octet-stream","Dropbox-API-Arg":JSON.stringify({path:base+"/"+name,mode:"add",autorename:true})},body:blob});
+  if(!r.ok)throw new Error("Dropbox rechazó el archivo.");
+}
+function pdfName(){const M=["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"],f=$("fecha").value;return $("tienda").value.trim().replace(/[^\w]+/g,"_").replace(/^_+|_+$/g,"")+"_"+M[+f.slice(5,7)-1]+f.slice(2,4)+".PDF"}
+if(DROPBOX_APP_KEY&&!window.claude){
+  $("dbxbar").style.display="flex"; $("dbxsave").style.display="";
+  const paint=()=>{const on=!!localStorage.getItem("dbx_rt");$("dbxconn").textContent=on?"Reconectar Dropbox":"Conectar Dropbox";$("dbxst").textContent=on?"Dropbox conectado":"Sin conectar"};
+  dbxReturn().then(paint);
+  $("dbxconn").onclick=dbxConnect;
+  $("dbxsave").onclick=async()=>{
+    const m=$("err2");m.textContent="";
+      $("dbxsave").disabled=true;
+    try{await dbxUpload(makePdf().output("blob"),pdfName());m.style.color="var(--ok)";m.textContent="PDF guardado en Dropbox."}
+    catch(e){m.style.color="";m.textContent=e.message}
+    $("dbxsave").disabled=false;
+  };
+}
+</script>
+</body>
+</html>
